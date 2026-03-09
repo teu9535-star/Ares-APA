@@ -1,10 +1,9 @@
 {
-    "builds": [
-        {
-            "src": "index.php",
-            "use": "vercel-php@0.6.0"
+    "functions": {
+        "api/index.php": {
+            "runtime": "vercel-community/php@0.4.0"
         }
-    ],
+    },
     "routes": [
         {
             "src": "/assets/(.*)",
@@ -12,7 +11,7 @@
         },
         {
             "src": "/(.*)",
-            "dest": "/index.php"
+            "dest": "/api/index.php"
         }
     ]
 }
