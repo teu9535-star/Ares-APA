@@ -1,7 +1,7 @@
--- Database: ukk_peminjaman_alat
+-- Database: defaultdb
 
-CREATE DATABASE IF NOT EXISTS ukk_peminjaman_alat;
-USE ukk_peminjaman_alat;
+CREATE DATABASE IF NOT EXISTS defaultdb;
+USE defaultdb;
 
 -- 1. Tabel Roles
 CREATE TABLE IF NOT EXISTS roles (
