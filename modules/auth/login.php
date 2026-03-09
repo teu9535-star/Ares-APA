@@ -98,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['login'])) {
         <form method="POST">
             <div class="form-group">
                 <label class="form-label">Username</label>
-                <input type="text" name="username" class="form-control" required placeholder="name@domain.com">
+                <input type="text" name="username" class="form-control" required placeholder="username">
             </div>
             <div class="form-group" style="position: relative;">
                 <label class="form-label">Password</label>
