@@ -5,22 +5,33 @@
  */
 
 // Database Configuration
-define('DB_HOST', 'localhost');
-define('DB_USER', 'root');
-define('DB_PASS', '');
-define('DB_NAME', 'ukk_peminjaman_alat');
+define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
+define('DB_USER', getenv('DB_USER') ?: 'root');
+define('DB_PASS', getenv('DB_PASS') ?: '');
+define('DB_NAME', getenv('DB_NAME') ?: 'ukk_peminjaman_alat');
+define('DB_PORT', getenv('DB_PORT') ?: 3306);
 
 // System Configuration
-define('BASE_URL', 'http://localhost/ukk-restu/');
+$is_https = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') || 
+            (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
+$protocol = $is_https ? 'https' : 'http';
+$host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost';
+$base_dir = str_replace(basename($_SERVER['SCRIPT_NAME']), '', $_SERVER['SCRIPT_NAME']);
+$default_base_url = $protocol . '://' . $host . $base_dir;
+
+define('BASE_URL', getenv('BASE_URL') ?: $default_base_url);
 define('APP_NAME', 'LOGIN APP');
 define('APP_VERSION', '2.1.0');
 
 // Database Connection
 try {
-    $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
+    $conn = mysqli_init();
     
-    if ($conn->connect_error) {
-        die("Koneksi Database Gagal: " . $conn->connect_error);
+    // Enable SSL for external database connections (like Aiven)
+    $flags = (DB_HOST !== 'localhost' && DB_HOST !== '127.0.0.1') ? MYSQLI_CLIENT_SSL : 0;
+    
+    if (!$conn->real_connect(DB_HOST, DB_USER, DB_PASS, DB_NAME, DB_PORT, null, $flags)) {
+        die("Koneksi Database Gagal: " . mysqli_connect_error());
     }
 } catch (Exception $e) {
     die("Error: " . $e->getMessage());
