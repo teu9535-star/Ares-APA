@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['login'])) {
 
         log_aktivitas($user['id_user'], "Login ke sistem");
         
-        header("Location: index.php?page=home");
+        header("Location: index.php?page=home&msg=login_success");
         exit();
     } else {
         $error = "Username atau Password salah!";

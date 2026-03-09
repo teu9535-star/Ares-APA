@@ -21,10 +21,16 @@ include 'includes/sidebar.php';
 echo '<main class="content-wrapper">';
 switch ($page) {
     case 'home':
-        if (isset($_GET['msg']) && $_GET['msg'] == 'access_denied') {
-            echo '<div style="background: #fee2e2; color: #991b1b; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #f87171;">
-                    <i class="fas fa-exclamation-triangle"></i> Akses Ditolak! Anda tidak memiliki izin untuk halaman tersebut.
-                  </div>';
+        if (isset($_GET['msg'])) {
+            if ($_GET['msg'] == 'access_denied') {
+                echo '<div style="background: #fee2e2; color: #991b1b; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #f87171;">
+                        <i class="fas fa-exclamation-triangle"></i> Akses Ditolak! Anda tidak memiliki izin untuk halaman tersebut.
+                      </div>';
+            } elseif ($_GET['msg'] == 'login_success') {
+                echo '<div style="background: #dcfce7; color: #166534; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #86efac;">
+                        <i class="fas fa-check-circle"></i> Selamat datang kembali, <strong>' . htmlspecialchars($_SESSION['nama']) . '</strong>! Login berhasil.
+                      </div>';
+            }
         }
         include 'views/dashboard.php';
         break;
