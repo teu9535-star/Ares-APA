@@ -100,9 +100,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['login'])) {
                 <label class="form-label">Username</label>
                 <input type="text" name="username" class="form-control" required placeholder="name@domain.com">
             </div>
-            <div class="form-group">
+            <div class="form-group" style="position: relative;">
                 <label class="form-label">Password</label>
-                <input type="password" name="password" class="form-control" required placeholder="••••••••">
+                <input type="password" name="password" id="password" class="form-control" required placeholder="••••••••" style="padding-right: 40px;">
+                <span id="togglePassword" style="position: absolute; right: 16px; top: 38px; cursor: pointer; color: #94a3b8; padding: 4px;">
+                    <i class="far fa-eye" id="eyeIcon"></i>
+                </span>
             </div>
             <button type="submit" name="login" class="btn btn-primary" style="width: 100%; height: 48px; display: flex; justify-content: center; margin-top: 8px;">
                 Masuk ke Sistem
@@ -116,6 +119,27 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['login'])) {
             </p>
         </div>
     </div>
+    
+    <script>
+        const togglePassword = document.getElementById('togglePassword');
+        const password = document.getElementById('password');
+        const eyeIcon = document.getElementById('eyeIcon');
+
+        togglePassword.addEventListener('click', function () {
+            // Toggle type attribute
+            const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+            password.setAttribute('type', type);
+            
+            // Toggle icon classes
+            if (type === 'password') {
+                eyeIcon.classList.remove('fa-eye-slash');
+                eyeIcon.classList.add('fa-eye');
+            } else {
+                eyeIcon.classList.remove('fa-eye');
+                eyeIcon.classList.add('fa-eye-slash');
+            }
+        });
+    </script>
 </body>
 </html>
 
