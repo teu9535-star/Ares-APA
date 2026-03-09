@@ -4,19 +4,19 @@ CREATE DATABASE IF NOT EXISTS ukk_peminjaman_alat;
 USE ukk_peminjaman_alat;
 
 -- 1. Tabel Roles
-CREATE TABLE roles (
+CREATE TABLE IF NOT EXISTS roles (
     id_role INT PRIMARY KEY AUTO_INCREMENT,
     nama_role VARCHAR(50) NOT NULL
 );
 
 -- 2. Tabel Kategori
-CREATE TABLE kategori (
+CREATE TABLE IF NOT EXISTS kategori (
     id_kategori INT PRIMARY KEY AUTO_INCREMENT,
     nama_kategori VARCHAR(100) NOT NULL
 );
 
 -- 3. Tabel User
-CREATE TABLE user (
+CREATE TABLE IF NOT EXISTS user (
     id_user INT PRIMARY KEY AUTO_INCREMENT,
     username VARCHAR(50) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL, -- MD5 Hash
@@ -26,7 +26,7 @@ CREATE TABLE user (
 );
 
 -- 3. Tabel Alat
-CREATE TABLE alat (
+CREATE TABLE IF NOT EXISTS alat (
     id_alat INT PRIMARY KEY AUTO_INCREMENT,
     nama_alat VARCHAR(100) NOT NULL,
     id_kategori INT,
@@ -37,7 +37,7 @@ CREATE TABLE alat (
 );
 
 -- 4. Tabel Peminjaman
-CREATE TABLE peminjaman (
+CREATE TABLE IF NOT EXISTS peminjaman (
     id_peminjaman INT PRIMARY KEY AUTO_INCREMENT,
     id_user INT,
     id_alat INT,
@@ -49,7 +49,7 @@ CREATE TABLE peminjaman (
 );
 
 -- 5. Tabel Pengembalian
-CREATE TABLE pengembalian (
+CREATE TABLE IF NOT EXISTS pengembalian (
     id_pengembalian INT PRIMARY KEY AUTO_INCREMENT,
     id_peminjaman INT UNIQUE,
     tgl_dikembalikan DATE NOT NULL,
@@ -58,7 +58,7 @@ CREATE TABLE pengembalian (
 );
 
 -- 6. Tabel Log Aktivitas
-CREATE TABLE log_aktivitas (
+CREATE TABLE IF NOT EXISTS log_aktivitas (
     id_log INT PRIMARY KEY AUTO_INCREMENT,
     id_user INT,
     aktivitas TEXT NOT NULL,
@@ -70,6 +70,7 @@ CREATE TABLE log_aktivitas (
 -- FUNCTION: Hitung Denda
 -- Per hari keterlambatan dikenakan 5000
 -- ==========================================================
+DROP FUNCTION IF EXISTS hitung_denda;
 DELIMITER //
 CREATE FUNCTION hitung_denda(tgl_harus_kembali DATE, tgl_actual_kembali DATE) 
 RETURNS DECIMAL(10,2)
@@ -89,6 +90,7 @@ DELIMITER ;
 -- ==========================================================
 -- TRIGGER: Update Stok Alat saat Peminjaman Disetujui
 -- ==========================================================
+DROP TRIGGER IF EXISTS tr_peminjaman_disetujui;
 DELIMITER //
 CREATE TRIGGER tr_peminjaman_disetujui
 AFTER UPDATE ON peminjaman
@@ -105,6 +107,7 @@ DELIMITER ;
 -- ==========================================================
 -- TRIGGER: Update Stok Alat saat Pengembalian
 -- ==========================================================
+DROP TRIGGER IF EXISTS tr_pengembalian_alat;
 DELIMITER //
 CREATE TRIGGER tr_pengembalian_alat
 AFTER INSERT ON pengembalian
@@ -125,6 +128,7 @@ DELIMITER ;
 -- STORED PROCEDURE: Login User
 -- (Sekaligus mencatat log aktivitas)
 -- ==========================================================
+DROP PROCEDURE IF EXISTS sp_user_login;
 DELIMITER //
 CREATE PROCEDURE sp_user_login(IN p_username VARCHAR(50), IN p_password VARCHAR(255))
 BEGIN
@@ -144,14 +148,22 @@ DELIMITER ;
 -- INITIAL DATA: Akun Default (Password: admin123, petugas123, peminjam123)
 -- MD5 Hash used as requested
 -- ==========================================================
-INSERT INTO user (username, password, nama_lengkap, role) VALUES 
-('admin', MD5('admin123'), 'Administrator Utama', 'admin'),
-('petugas', MD5('petugas123'), 'Petugas Sarpras', 'petugas'),
-('peminjam', MD5('peminjam123'), 'Restu Siswa', 'peminjam');
+INSERT IGNORE INTO roles (id_role, nama_role) VALUES 
+(1, 'admin'),
+(2, 'petugas'),
+(3, 'peminjam');
 
-INSERT INTO kategori (nama_kategori) VALUES ('Elektronik'), ('Olahraga'), ('Pertukangan');
+INSERT IGNORE INTO user (username, password, nama_lengkap, id_role) VALUES 
+('admin', MD5('admin123'), 'Administrator Utama', 1),
+('petugas', MD5('petugas123'), 'Petugas Sarpras', 2),
+('peminjam', MD5('peminjam123'), 'Restu Siswa', 3);
 
-INSERT INTO alat (nama_alat, id_kategori, stok, merk, status) VALUES 
+INSERT IGNORE INTO kategori (id_kategori, nama_kategori) VALUES 
+(1, 'Elektronik'), 
+(2, 'Olahraga'), 
+(3, 'Pertukangan');
+
+INSERT IGNORE INTO alat (nama_alat, id_kategori, stok, merk, status) VALUES 
 ('Proyektor Epson', 1, 5, 'Epson', 'tersedia'),
 ('Bola Basket', 2, 10, 'Spalding', 'tersedia'),
 ('Tang Kombinasi', 3, 3, 'Tekiro', 'tersedia');
